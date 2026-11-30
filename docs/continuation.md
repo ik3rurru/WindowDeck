@@ -6,7 +6,7 @@
   `WindowDeck-VERSION-driver-x64-unsigned.zip` (DLL, INF, CAT, licencia); CI
   lo compila en cada push. El runner trae VS 2026 con
   `Component.Microsoft.Windows.DriverKit`, que `build.ps1` acepta.
-- `CODE_SIGNING.md` está en inglés y el README abre con un resumen en inglés.
+- `CODE_SIGNING.md` y los demás markdowns de la raíz están en inglés.
 - Migración DPAPI comprobada en el panel el 4 de noviembre: `host-identity.txt`
   pasó a `windowdeck-identity 2`, la huella sigue siendo `7cee-6d51-4040-3d54`,
   `paired-clients.txt` no cambió y la Deck conectó sin pedir código.
@@ -14,6 +14,13 @@
 - En local, `package-windows.ps1` falla con `-ControlOnly` porque falta el SDK
   `10.0.28000.0` instalado; compilar antes `build.ps1` completo y empaquetar
   con `-SkipBuild`.
+- SignPath Foundation rechazó la solicitud el 4 de noviembre por falta de
+  visibilidad pública (estrellas, forks, menciones externas); se puede volver a
+  solicitar más adelante. Las releases siguen sin firmar.
+- `install-test.ps1` ya volvió a firmar el driver instalado con sello de tiempo
+  (`oem101.inf` 0.1.0.9, Extender comprobado), así que sobrevive a la caducidad
+  del certificado del 4 de diciembre.
+- PyroWave descartado el 6 de noviembre: se mantiene H.264 y se borró la evaluación sin commit.
 
 
 ## Preparación de 0.4.1
