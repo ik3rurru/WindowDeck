@@ -14,9 +14,6 @@
 - En local, `package-windows.ps1` falla con `-ControlOnly` porque falta el SDK
   `10.0.28000.0` instalado; compilar antes `build.ps1` completo y empaquetar
   con `-SkipBuild`.
-- Pendiente: solicitar SignPath (mencionar que es un IDD como Virtual Display
-  Driver) y volver a ejecutar `install-test.ps1` antes del 4 de diciembre.
-  `docs/pyrowave-evaluation.md` sigue sin commit, a la espera de decisión.
 
 
 ## Preparación de 0.4.1
