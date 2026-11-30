@@ -1,213 +1,219 @@
-# WindowDeck — Roadmap de consolidación técnica
+# WindowDeck — Technical consolidation roadmap
 
-## Objetivo
+## Goal
 
-Este documento complementa `WINDOWDECK_ROADMAP.md`. No añade funcionalidad nueva:
-su objetivo es reducir la superficie de mantenimiento actual (rutas
-experimentales duplicadas, lenguajes fuera del workspace, decisiones de
-arquitectura pendientes) antes de seguir avanzando hacia los Hitos 5–7 del
-roadmap original. Se ejecutará por entregas pequeñas, coordinando los cambios
-de CLI, lanzador y empaquetado que comparten interfaces.
+This document complements `WINDOWDECK_ROADMAP.md`. It adds no new functionality:
+its goal is to reduce the current maintenance surface (duplicated experimental
+routes, languages outside the workspace, pending architecture decisions) before
+moving on to Milestones 5–7 of the original roadmap. It will be carried out in
+small deliveries, coordinating the CLI, launcher and packaging changes that share
+interfaces.
 
-## Principios
+## Principles
 
-- No borrar código sin conservar antes sus mediciones y ADR correspondiente.
-- Cada consolidación reduce opciones activas; no las multiplica.
-- Ninguna tarea de este documento debe requerir tocar el driver IddCx salvo
-  el bloque 3, que trata explícitamente sobre él.
-- Actualizar `WINDOWDECK_ROADMAP.md` y los ADRs cuando una decisión tomada
-  aquí cambie una recomendación anterior.
+- Do not delete code without first preserving its measurements and the
+  corresponding ADR.
+- Each consolidation reduces the active options; it does not multiply them.
+- No task in this document should require touching the IddCx driver except
+  block 3, which deals with it explicitly.
+- Update `WINDOWDECK_ROADMAP.md` and the ADRs when a decision made here changes
+  an earlier recommendation.
 
-## Estado de la consolidación — 12 de septiembre de 2026 (bloque 4: 29 de octubre)
+## Consolidation status — 12 September 2026 (block 4: 29 October)
 
-| Bloque | Estado |
+| Block | Status |
 | --- | --- |
-| 1 | Implementado: CPU recomendada, diagnósticos en `diag`, referencias históricas congeladas y guía de desarrollo. ADR 0016. |
-| 2 | Implementado en Rust y empaquetado (ADR 0018). Vídeo CPU integrado, latencia y retorno de ventanas aceptados en la Deck; cierre inesperado y reconexión comprobados (ADR 0019). Pendientes UAC cancelado, otras escalas DPI e instalación limpia. |
-| 3 | Decidido el 3 de noviembre (ADR 0023): IPC por frames CPU; la ruta D3D11 queda congelada como experimento. Sin la comparación A/B completa en la Deck, riesgo aceptado en el ADR. |
-| 4 | Implementado el 29 de octubre (ADR 0022): canal Noise XX, emparejamiento por código, revocación y pruebas de rechazo. Pendiente de aceptación en Windows y en la Deck. |
-| 5 | Distribución junto al ejecutable e integración FFI existentes documentadas en ADR 0017; instalación limpia pendiente. |
-| 6 | Badges añadidos y matriz Windows/Linux comprobada en el último commit publicado. |
+| 1 | Implemented: CPU recommended, diagnostics under `diag`, historical references frozen and development guide. ADR 0016. |
+| 2 | Implemented in Rust and packaged (ADR 0018). Integrated CPU video, latency and window return accepted on the Deck; unexpected close and reconnection verified (ADR 0019). Pending: cancelled UAC, other DPI scales and clean installation. |
+| 3 | Decided on 3 November (ADR 0023): IPC through CPU frames; the D3D11 route is frozen as an experiment. Without the full A/B comparison on the Deck, a risk accepted in the ADR. |
+| 4 | Implemented on 29 October (ADR 0022): Noise XX channel, code pairing, revocation and rejection tests. Pending acceptance on Windows and on the Deck. |
+| 5 | Existing distribution alongside the executable and FFI integration documented in ADR 0017; clean installation pending. |
+| 6 | Badges added and Windows/Linux matrix verified on the last published commit. |
 
-La referencia pública anterior a esta consolidación es `ae6fcb6`: [CI](https://github.com/ik3rurru/WindowDeck/actions/runs/34506074142)
-y [Flatpak](https://github.com/ik3rurru/WindowDeck/actions/runs/34506074101) completados
-correctamente. Los resultados de cada cambio posterior se comprueban en su propio
-commit; una ejecución anterior no valida el código nuevo.
-
----
-
-## Bloque 1 — Podar rutas experimentales de vídeo
-
-**Motivo original:** coexistían flags de captura, vídeo y pruebas en la raíz de
-la CLI. La consolidación mantiene `--driver-h264` como ruta soportada y
-`--driver-native-h264` como experimento explícito. Las pruebas y referencias
-históricas pasan a `diag`; la tabla de migración está en `docs/development.md`.
-
-Tareas:
-
-- [x] Confirmar `--driver-h264` como ruta soportada del prototipo y predeterminada
-  del panel, basándose en las pruebas CPU/WGC del 8 de septiembre y de estabilidad
-  del día 10. La comparación no decide todavía CPU/GPU como IPC definitivo.
-- [x] Mover las pruebas puntuales y referencias históricas a `windowdeck-host diag`.
-- [x] Marcar en el README qué ruta es la recomendada para un usuario nuevo y
-  cuáles son solo para desarrollo.
-- [x] Congelar WGC, ddagrab y RGB332 como referencias, conservando código,
-  mediciones y ADR. Actualizar los scripts de prueba con los comandos nuevos.
-
-Criterio de aceptación: un usuario que lee el README por primera vez llega a
-un único comando recomendado.
+The public reference before this consolidation is `ae6fcb6`: [CI](https://github.com/ik3rurru/WindowDeck/actions/runs/34506074142)
+and [Flatpak](https://github.com/ik3rurru/WindowDeck/actions/runs/34506074101) completed
+successfully. The results of each later change are checked on its own commit; an
+earlier run does not validate new code.
 
 ---
 
-## Bloque 2 — Migrar `WindowDeck.vbs` a un launcher en Rust
+## Block 1 — Prune experimental video routes
 
-**Motivo:** Microsoft prevé deshabilitar VBScript por defecto alrededor de 2027;
-su [calendario](https://techcommunity.microsoft.com/blog/windows-itpro-blog/vbscript-deprecation-timelines-and-next-steps/4148301)
-no fija una retirada anticipada general para 24H2/25H2. La lógica estaba
-en `scripts/WindowDeck.ps1`; el `.vbs` solo lo abría. Ambos se retiraron el 13
-de septiembre al preparar la publicación; se conservan en el historial Git.
+**Original reason:** capture, video and test flags coexisted at the root of the
+CLI. The consolidation keeps `--driver-h264` as the supported route and
+`--driver-native-h264` as an explicit experiment. Tests and historical references
+move to `diag`; the migration table is in `docs/development.md`.
 
-Tareas:
+Tasks:
 
-- [x] Crear el crate `crates/windowdeck-launcher` (binario, no biblioteca).
-- [x] Elegir GUI mediante un prototipo de arranque, memoria, DPI y cierre. Evaluar
-  `native-windows-gui` y `egui`/`eframe`; el cliente actual utiliza SDL, así que
-  no se presupone una unificación de interfaz por elegir egui. Elegida NWG;
-  medición local a 96 DPI y alcance de la evaluación en ADR 0018.
-- [x] Replicar Iniciar, Detener, Ver registros y los estados del panel PowerShell,
-  incluidos elevación, errores, cancelación y recogida de procesos propios.
-- [x] Compilar como `.exe` con icono propio.
-- [x] Añadir el crate a `Cargo.toml` (`members`) y heredar
+- [x] Confirm `--driver-h264` as the prototype's supported route and the panel's
+  default, based on the CPU/WGC tests of 8 September and the stability tests of
+  the 10th. The comparison does not yet decide between CPU and GPU as the final IPC.
+- [x] Move one-off tests and historical references to `windowdeck-host diag`.
+- [x] State in the README which route is recommended for a new user and which
+  ones are for development only.
+- [x] Freeze WGC, ddagrab and RGB332 as references, preserving code,
+  measurements and ADRs. Update the test scripts with the new commands.
+
+Acceptance criterion: a user reading the README for the first time arrives at a
+single recommended command.
+
+---
+
+## Block 2 — Migrate `WindowDeck.vbs` to a Rust launcher
+
+**Reason:** Microsoft plans to disable VBScript by default around 2027; its
+[timeline](https://techcommunity.microsoft.com/blog/windows-itpro-blog/vbscript-deprecation-timelines-and-next-steps/4148301)
+does not set a general early removal for 24H2/25H2. The logic was in
+`scripts/WindowDeck.ps1`; the `.vbs` only opened it. Both were removed on 13
+September while preparing the release; they are preserved in the Git history.
+
+Tasks:
+
+- [x] Create the `crates/windowdeck-launcher` crate (binary, not library).
+- [x] Choose a GUI through a prototype covering startup, memory, DPI and closing.
+  Evaluate `native-windows-gui` and `egui`/`eframe`; the current client uses SDL,
+  so choosing egui is not assumed to unify the interface. NWG was chosen; local
+  measurement at 96 DPI and scope of the evaluation in ADR 0018.
+- [x] Replicate Iniciar (start), Detener (stop), Ver registros (view logs) and the
+  states of the PowerShell panel, including elevation, errors, cancellation and
+  cleanup of its own processes.
+- [x] Build it as an `.exe` with its own icon.
+- [x] Add the crate to `Cargo.toml` (`members`) and inherit
   `workspace.lints`.
-- [x] Sustituir las referencias al `.vbs` en README, `packaging/windows/README.md`,
-  `scripts/package-windows.ps1` y accesos directos por el nuevo binario.
-- [x] Confirmar Iniciar/UAC/conectar/Detener, cierre inesperado y reconexión con
-  vídeo CPU en la Deck. Latencia y retorno de ventanas aceptados el 12 de septiembre.
-- [ ] Cancelar UAC realmente y probar escalas 150/200 %.
-- [x] Retirar el panel PowerShell/VBS de las fuentes actuales y la distribución,
-  por la limpieza solicitada el 13 de septiembre tras aceptar el ciclo en la Deck.
-- [ ] Validar el paquete Rust en una instalación limpia; la retirada anterior
-  no acredita esta prueba.
+- [x] Replace references to the `.vbs` in the README, `packaging/windows/README.md`,
+  `scripts/package-windows.ps1` and shortcuts with the new binary.
+- [x] Confirm start/UAC/connect/stop, unexpected close and reconnection with CPU
+  video on the Deck. Latency and window return accepted on 12 September.
+- [ ] Actually cancel UAC and test 150/200% scales.
+- [x] Remove the PowerShell/VBS panel from the current sources and the
+  distribution, as part of the cleanup requested on 13 September after accepting
+  the cycle on the Deck.
+- [ ] Validate the Rust package on a clean installation; the removal above does
+  not prove this test.
 
-Criterio de aceptación: doble clic en el `.exe` reproduce exactamente el
-panel actual de PowerShell, y `cargo clippy --workspace` cubre también el
-launcher.
-
----
-
-## Bloque 3 — Decidir el IPC definitivo del driver
-
-**Estado:** cerrado por el [ADR 0023](docs/adr/0023-cpu-frame-ipc.md). Se mantiene
-la ruta CPU y se cierra la rama D3D11 compartida sin la comparación A/B en la
-Deck; el ADR indica cuándo reabrirla.
-
-**Motivo:** es el mayor riesgo abierto del proyecto según la propia tabla de
-riesgos del roadmap original, y bloquea cualquier intento serio de reducir
-latencia por debajo de lo ya medido.
-
-Tareas:
-
-- Cerrar la comparación A/B entre `--driver-h264` (CPU) y `--driver-native-h264`
-  en la Deck. El ensayo del ADR 0012 comparaba lectura de muestras CPU, no la
-  ruta GPU completa actual; registrar qué cambia en encoder y reproductor.
-- Documentar la decisión en un ADR con el siguiente número libre que reemplace el estado
-  "provisional" de los ADR 0011/0012.
-- Si se mantiene la ruta CPU, cerrar explícitamente la rama de
-  investigación D3D11 compartida en el roadmap en vez de dejarla abierta.
-- Mantener el encoder fuera del IDD. Moverlo al driver sería otra decisión,
-  condicionada a evidencia y justificación; no es requisito para elegir IPC.
-
-Criterio de aceptación: existe una decisión de IPC respaldada por medidas y
-recuperación en hardware real. Firma, servicio, cambio de usuario y cualquier
-otra aceptación del Hito 4 todavía no comprobada permanecen explícitamente abiertas.
+Acceptance criterion: double-clicking the `.exe` reproduces the current PowerShell
+panel exactly, and `cargo clippy --workspace` also covers the launcher.
 
 ---
 
-## Bloque 4 — Seguridad real, no solo documentada
+## Block 3 — Decide the driver's final IPC
 
-**Motivo:** la Sección 8 del roadmap original describe emparejamiento y
-cifrado como requisito de la v0.1, pero el flujo actual documentado en el
-README describe ya la conexión TCP manual o descubierta y la ausencia actual de
-autenticación y cifrado. La documentación precisa no sustituye su implementación.
+**Status:** closed by [ADR 0023](docs/adr/0023-cpu-frame-ipc.md). The CPU route is
+kept and the shared D3D11 branch is closed without the A/B comparison on the Deck;
+the ADR states when to reopen it.
 
-Tareas:
+**Reason:** it is the project's largest open risk according to the original
+roadmap's own risk table, and it blocks any serious attempt to reduce latency
+below what has already been measured.
 
-- [x] Diseñar el emparejamiento con código corto vinculado criptográficamente a
-  la sesión, caducidad, límites de intentos y confirmación de identidad.
-  Código de seis cifras derivado del resumen Noise con compromiso del cliente,
-  120 segundos, tres intentos por arranque y confirmación en ambas pantallas.
-- [x] Añadir cifrado autenticado a la conexión TCP completa, que hoy transporta
-  control y vídeo. Documentar TLS/Noise y la transición de clientes antiguos
-  sin degradación silenciosa. Autenticar antes de activar el monitor.
-  Noise XX; los extremos 0.3.x se rechazan con un mensaje, sin modo en claro.
-- [x] Completar los límites y validación de campos en cada mensaje que ya
-  llega desde red, con un test por cada caso de mensaje truncado o
-  sobredimensionado (esto ya estaba previsto en el Hito 0/1 original; aquí
-  se trata de confirmar que existe cobertura de test real, no solo la
-  intención). Cubre cada tipo de mensaje, los registros cifrados y la negociación.
-- [ ] Aceptar el ciclo emparejar/reconectar/revocar en Windows y en la Deck.
-- [x] Registrar explícitamente en el README qué partes de la Sección 8 ya están
-  implementadas y cuáles siguen pendientes, para no dar una falsa sensación
-  de seguridad a quien lo pruebe fuera de una red de confianza.
+Tasks:
 
-Criterio de aceptación: control y vídeo viajan por una conexión autenticada y
-cifrada; un dispositivo sin emparejar no puede activar el monitor. Hay pruebas
-de rechazo de mensajes inválidos y del ciclo de emparejamiento y revocación.
-El README describe las garantías implementadas y cualquier límite restante.
+- Close the A/B comparison between `--driver-h264` (CPU) and `--driver-native-h264`
+  on the Deck. The ADR 0012 trial compared CPU sample reads, not the current full
+  GPU route; record what changes in the encoder and player.
+- Document the decision in an ADR with the next free number that replaces the
+  "provisional" status of ADRs 0011/0012.
+- If the CPU route is kept, explicitly close the shared D3D11 research branch in
+  the roadmap instead of leaving it open.
+- Keep the encoder outside the IDD. Moving it into the driver would be a separate
+  decision, conditional on evidence and justification; it is not a requirement for
+  choosing the IPC.
+
+Acceptance criterion: there is an IPC decision backed by measurements and recovery
+on real hardware. Signing, service, user switching and any other Milestone 4
+acceptance not yet verified remain explicitly open.
 
 ---
 
-## Bloque 5 — Reducir la dependencia dura de FFmpeg externo
+## Block 4 — Real security, not just documented
 
-**Estado:** el paquete Windows ya contiene FFmpeg/FFplay y DLL, y el panel prepara
-el PATH privado de sus procesos hijos. Steam Deck utiliza el runtime del Flatpak.
-`windowdeck-media` ya implementa la integración FFI opcional.
+**Reason:** Section 8 of the original roadmap describes pairing and encryption as
+a v0.1 requirement, but the current flow documented in the README already
+describes the manual or discovered TCP connection and the current absence of
+authentication and encryption. Accurate documentation does not replace
+implementing them.
 
-Tareas:
+Tasks:
 
-- [x] Documentar en ADR 0017 la integración FFI existente y conservarla como
-  único límite nativo, sin añadir bindings duplicados.
-- [x] Distribuir FFmpeg junto al binario, con versiones, hashes y licencias.
-- [ ] Validar el paquete en un Windows sin FFmpeg ni Rust previamente instalados,
-  con conexión y cierre reales, y completar el instalador del Hito 7.
-- No bloquear el resto del roadmap por este bloque; es optimización de
-  empaquetado, no de arquitectura.
+- [x] Design pairing with a short code cryptographically bound to the session,
+  expiry, attempt limits and identity confirmation.
+  Six-digit code derived from the Noise hash with a client commitment, 120 seconds,
+  three attempts per start and confirmation on both screens.
+- [x] Add authenticated encryption to the entire TCP connection, which today
+  carries control and video. Document TLS/Noise and the transition of old clients
+  without silent downgrade. Authenticate before activating the monitor.
+  Noise XX; 0.3.x ends are rejected with a message, with no cleartext mode.
+- [x] Complete the limits and field validation in every message that already
+  arrives from the network, with a test for each truncated or oversized message
+  case (this was already planned in the original Milestones 0/1; the point here is
+  to confirm that real test coverage exists, not just the intention). It covers
+  every message type, the encrypted records and the negotiation.
+- [ ] Accept the pair/reconnect/revoke cycle on Windows and on the Deck.
+- [x] State explicitly in the README which parts of Section 8 are already
+  implemented and which are still pending, so as not to give a false sense of
+  security to anyone trying it outside a trusted network.
 
-Criterio de aceptación: un usuario nuevo no necesita saber qué es FFmpeg ni
-tocar variables de entorno para ejecutar el host.
-
----
-
-## Bloque 6 — Visibilidad de CI
-
-**Estado:** CI ya ejecuta formato, Clippy y pruebas en Windows/Linux, más una
-matriz nativa y el workflow Flatpak. Se verificaron las ejecuciones públicas
-enlazadas al principio; faltaba hacerlas visibles desde el README.
-
-Tareas:
-
-- [x] Añadir los badges de CI y Flatpak al README.
-- [x] Confirmar ejecución en Windows y Linux, como pide el Hito 0.
-- Si el `windowdeck-launcher` del Bloque 2 se añade, incluirlo en la matriz
-  de CI igual que el resto de crates.
-
-Criterio de aceptación: el criterio de aceptación del Hito 0
-("`cargo fmt --check`, `cargo clippy` y `cargo test` pasan") es verificable
-por cualquier visitante del repo sin clonar nada.
+Acceptance criterion: control and video travel over an authenticated and encrypted
+connection; an unpaired device cannot activate the monitor. There are tests for the
+rejection of invalid messages and for the pairing and revocation cycle. The README
+describes the implemented guarantees and any remaining limits.
 
 ---
 
-## Orden recomendado
+## Block 5 — Reduce the hard dependency on external FFmpeg
+
+**Status:** the Windows package already contains FFmpeg/FFplay and DLLs, and the
+panel prepares the private PATH of its child processes. The Steam Deck uses the
+Flatpak runtime. `windowdeck-media` already implements the optional FFI
+integration.
+
+Tasks:
+
+- [x] Document the existing FFI integration in ADR 0017 and keep it as the only
+  native boundary, without adding duplicate bindings.
+- [x] Distribute FFmpeg alongside the binary, with versions, hashes and licenses.
+- [ ] Validate the package on a Windows system without FFmpeg or Rust previously
+  installed, with a real connection and shutdown, and complete the Milestone 7
+  installer.
+- Do not block the rest of the roadmap on this block; it is a packaging
+  optimization, not an architectural one.
+
+Acceptance criterion: a new user does not need to know what FFmpeg is or touch
+environment variables to run the host.
+
+---
+
+## Block 6 — CI visibility
+
+**Status:** CI already runs formatting, Clippy and tests on Windows/Linux, plus a
+native matrix and the Flatpak workflow. The public runs linked at the beginning
+were verified; what was missing was making them visible from the README.
+
+Tasks:
+
+- [x] Add the CI and Flatpak badges to the README.
+- [x] Confirm they run on Windows and Linux, as Milestone 0 requires.
+- If the `windowdeck-launcher` from Block 2 is added, include it in the CI matrix
+  like the rest of the crates.
+
+Acceptance criterion: Milestone 0's acceptance criterion
+("`cargo fmt --check`, `cargo clippy` and `cargo test` pass") can be verified by
+any visitor to the repo without cloning anything.
+
+---
+
+## Recommended order
 
 ```
-Bloque 6 + estado real del 5 (documentación y distribución existentes)
-→ Bloque 1 (CLI y ruta CPU soportada)
-→ Bloque 2 (launcher Rust sobre la CLI consolidada)
-→ Bloque 4 (seguridad, antes de invitar a nadie fuera de tu red)
-→ Bloque 3 (IPC definitivo del driver, el más costoso)
-→ Resto del Bloque 5 (instalación limpia e instalador del Hito 7)
+Block 6 + actual state of 5 (existing documentation and distribution)
+→ Block 1 (CLI and supported CPU route)
+→ Block 2 (Rust launcher on top of the consolidated CLI)
+→ Block 4 (security, before inviting anyone from outside your network)
+→ Block 3 (final driver IPC, the most expensive)
+→ Rest of Block 5 (clean installation and Milestone 7 installer)
 ```
 
-Consolidar primero la CLI evita migrar sus flags dos veces al implementar el
-launcher. Los Bloques 3 y 4 requieren validación con hardware real; se probarán
-por separado para identificar con claridad el origen de una regresión.
+Consolidating the CLI first avoids migrating its flags twice when implementing the
+launcher. Blocks 3 and 4 require validation on real hardware; they will be tested
+separately to clearly identify the source of any regression.

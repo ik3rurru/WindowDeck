@@ -1,6 +1,6 @@
-# Contribuir
+# Contributing
 
-Antes de enviar cambios, ejecuta:
+Before submitting changes, run:
 
 ```bash
 cargo fmt --check
@@ -8,4 +8,4 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-Mantén los cambios pequeños y no añadas dependencias o abstracciones sin una necesidad comprobada. Las decisiones arquitectónicas se registran en `docs/adr/`. El mantenedor revisa cada pull request externo antes de fusionarlo.
+Keep changes small and do not add dependencies or abstractions without a proven need. Architectural decisions are recorded in `docs/adr/`. The maintainer reviews every external pull request before merging it.
