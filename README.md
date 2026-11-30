@@ -37,12 +37,8 @@ both on a trusted LAN. The package includes FFmpeg and its DLLs; you do not need
 to install them separately or change the PATH. To extend, you also need the
 [WindowDeck test driver installed](driver/windows-idd/README.md).
 The driver still uses a development signature; the application package does not
-install it. Mirroring does not require it. Release signing:
+install it. Mirroring does not require it. Windows releases are not signed yet:
 [Code signing policy](CODE_SIGNING.md).
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/),
-certificate by [SignPath Foundation](https://signpath.org/). Application
-pending: until it is approved, releases are not signed.
 
 1. Unzip the Windows package and open **`WindowDeck.exe`** without running it as
    administrator. Choose **Extender escritorio** (extend the desktop) or
