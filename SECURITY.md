@@ -1,27 +1,27 @@
-# Seguridad
+# Security
 
-## Versiones con soporte
+## Supported versions
 
-Solo la última release recibe correcciones de seguridad. Las versiones 0.3.x y
-anteriores transmiten sin cifrar ni autenticar y no tienen soporte.
+Only the latest release receives security fixes. Versions 0.3.x and earlier
+stream without encryption or authentication and are not supported.
 
-## Reportar una vulnerabilidad
+## Reporting a vulnerability
 
-No abras un issue público. Usa
+Do not open a public issue. Use
 [Report a vulnerability](https://github.com/ik3rurru/WindowDeck/security/advisories/new)
-en la pestaña Security del repositorio, que crea un aviso privado.
+in the repository's Security tab, which creates a private advisory.
 
-Incluye la versión de ambos extremos (`windowdeck-host --version`,
-`windowdeck-client --version`), los pasos para reproducirlo y su impacto.
-Revisa los registros antes de adjuntarlos: contienen direcciones IP y nombres
-de equipo.
+Include the version of both ends (`windowdeck-host --version`,
+`windowdeck-client --version`), the steps to reproduce it and its impact.
+Review the logs before attaching them: they contain IP addresses and computer
+names.
 
-WindowDeck es un proyecto personal sin plazos garantizados; la respuesta
-inicial suele llegar en unos días.
+WindowDeck is a personal project with no guaranteed response times; the first
+reply usually arrives within a few days.
 
-## Alcance
+## Scope
 
-Garantías y límites actuales: [README](README.md#seguridad-actual) y
-[ADR 0022](docs/adr/0022-pairing-and-encryption.md). Quedan fuera los ataques
-que requieren controlar el PC o la Deck, o ejecutar código con la cuenta del
-usuario, y la información que revelan mDNS y el ritmo del tráfico.
+Current guarantees and limits: [README](README.md#seguridad-actual) and
+[ADR 0022](docs/adr/0022-pairing-and-encryption.md). Out of scope are attacks
+that require controlling the PC or the Deck, or running code under the user's
+account, as well as the information revealed by mDNS and traffic patterns.
